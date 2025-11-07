@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>File Upload & Download</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f3f3;
+      text-align: center;
+      padding: 30px;
+    }
+    h1 { color: #333; }
+    form {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+    input[type="file"] {
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      background-color: #4CAF50;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background-color: #45a049; }
+    #file-list button {
+      margin: 5px;
+      background: #008CBA;
+    }
+  </style>
+</head>
+<body>
+  <h1>📤 Upload and 📥 Download Files</h1>
+
+  <!-- Upload form -->
+  <form id="uploadForm" enctype="multipart/form-data">
+    <input type="file" name="file" required>
+    <br>
+    <button type="submit">Upload File</button>
+  </form>
+
+  <h2>Available Files</h2>
+  <div id="file-list"></div>
+
+  <script>
+    // Fetch and display available files
+    async function loadFiles() {
+      const res = await fetch('/files');
+      const files = await res.json();
+      const container = document.getElementById('file-list');
+
+      if (files.length === 0) {
+        container.innerHTML = '<p>No files found.</p>';
+        return;
+      }
+
+      container.innerHTML = files.map(f =>
+        `<button onclick="downloadFile('${f}')">${f}</button>`
+      ).join('');
+    }
+
+    // Upload file handler
+    document.getElementById('uploadForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const res = await fetch('/upload', { method: 'POST', body: formData });
+      const text = await res.text();
+      alert(text);
+      loadFiles(); // Refresh file list
+    });
+
+    // Trigger download
+    function downloadFile(filename) {
+      window.location.href = `/download/${filename}`;
+    }
+
+    loadFiles();
+  </script>
+</body>
+</html>
